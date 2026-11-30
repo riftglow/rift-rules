@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/build_proxy_apps.py
-          echo "PROXY_APPS_COUNT=$(wc -l < proxy-apps.txt)" >> "$GITHUB_ENV"
+          echo "PROXY_APPS_COUNT=$(grep -cE '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*$' proxy-apps.txt)" >> "$GITHUB_ENV"
           ls -l proxy-apps.txt
 
       - name: Validation gates
@@ -95,17 +95,37 @@ jobs:
           python3 - <<'PYEOF'
           import re
           pkg_re = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*$")
-          lines = [l.strip() for l in open('proxy-apps.txt', encoding='utf-8')]
-          assert lines and all(lines), "proxy-apps.txt: empty lines"
-          assert all(pkg_re.match(l) for l in lines), "proxy-apps.txt: bad package line"
-          assert len(lines) == len(set(lines)), "proxy-apps.txt: duplicates"
-          assert lines == sorted(lines), "proxy-apps.txt: not sorted"
-          assert 400 <= len(lines) <= 600, f"proxy-apps.txt: count {len(lines)} outside [400, 600]"
+          hdr_re = re.compile(r"^\[(.+)\]$")
+          pkgs, sections, cur, uncat = [], [], None, []
+          for raw in open('proxy-apps.txt', encoding='utf-8'):
+              l = raw.strip()
+              if not l or l.startswith('#'):
+                  continue
+              m = hdr_re.match(l)
+              if m:
+                  name = m.group(1).strip()
+                  assert name, "proxy-apps.txt: empty section header"
+                  assert name not in [s[0] for s in sections], f"proxy-apps.txt: duplicate section {name}"
+                  cur = []
+                  sections.append((name, cur))
+                  continue
+              assert pkg_re.match(l), f"proxy-apps.txt: bad package line {l}"
+              pkgs.append(l)
+              (cur if cur is not None else uncat).append(l)
+          assert pkgs, "proxy-apps.txt: no packages"
+          assert len(pkgs) == len(set(pkgs)), "proxy-apps.txt: duplicates"
+          assert uncat == sorted(uncat), "proxy-apps.txt: uncategorised block not sorted"
+          for name, ps in sections:
+              assert ps, f"proxy-apps.txt: empty section {name}"
+              assert ps == sorted(ps), f"proxy-apps.txt: section {name} not sorted"
+          assert 550 <= len(pkgs) <= 700, f"proxy-apps.txt: count {len(pkgs)} outside [550, 700]"
           for p in ['com.facebook.aura', 'com.google.android.apps.youtube.music', 'com.ss.android.ugc.trill', 'com.talkatone.android', 'com.yahoo.mobile.client.android.mail', 'com.zoho.mail', 'com.UCMobile.intl', 'com.microsoft.office.onenote', 'com.google.android.apps.subscriptions.red', 'ph.com.globe.globeonesuperapp']:
-              assert p in lines, f"proxy-apps.txt: missing required {p}"
-          for p in ['com.tailscale.ipn', 'com.fclash.app', 'be.mygod.vpnhotspot', 'com.jarvanh.vpntether', 'org.torproject.android', 'com.guardian']:
-              assert p not in lines, f"proxy-apps.txt: blocked {p} leaked"
-          print(f"proxy-apps gate passed: {len(lines)} packages")
+              assert p in pkgs, f"proxy-apps.txt: missing required {p}"
+          blocked = {l.strip() for l in open('sources/proxy-apps-blocklist.txt', encoding='utf-8')
+                     if l.strip() and not l.strip().startswith('#')}
+          leaked = blocked & set(pkgs)
+          assert not leaked, f"proxy-apps.txt: blocked leaked {sorted(leaked)}"
+          print(f"proxy-apps gate passed: {len(pkgs)} packages, {len(sections)} sections, {len(uncat)} uncategorised")
           PYEOF
 
       - name: Publish to srs branch

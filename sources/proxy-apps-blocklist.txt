@@ -1,16 +1,83 @@
 # Packages that must NEVER enter proxy-apps.txt, even if upstream adds them.
-# These apps run their own proxy/VPN tunnel; routing them through Rift
-# would double-proxy or break their own tunnel. Users can still flip any
-# of them manually in the per-app list — this only keeps them out of presets.
-# Tailscale: own WireGuard mesh VPN.
-com.tailscale.ipn
-# FlClash: proxy client itself (mihomo).
-com.fclash.app
-# VPN Hotspot: shares the device VPN connection over tether.
+# Users can still flip any of them manually in the per-app list — this only
+# keeps them out of presets. Upstream is synced weekly and never edited by
+# hand, so removals of upstream entries live here, not in upstream.txt.
+
+# Proxy/VPN apps themselves (own tunnel; routing them through Rift would double-proxy).
 be.mygod.vpnhotspot
-# VPN Tether: shares the device VPN connection over tether.
+com.fclash.app
+com.guardianapp.Guardian
 com.jarvanh.vpntether
-# Orbot: Tor proxy/VPN provider itself.
+com.tailscale.ipn
 org.torproject.android
-# Guardian Firewall + VPN: own local-VPN firewall.
-com.guardian
+
+# Self-tunneled apps: Tor Browser, ZeroTier, Twingate, I2P (5.1).
+com.twingate
+com.zerotier.one
+org.purplei2p.i2pd
+org.torproject.torbrowser
+org.torproject.torbrowser_alpha
+
+# Dead apps, discontinued (5.3). com.blizzard.messenger is NOT here: it is the live Battle.net app.
+com.authy.authy
+com.blizzard.bma
+com.facebook.mlite
+com.google.android.apps.hangoutsdialer
+com.google.android.apps.inbox
+com.google.android.apps.plus
+com.google.android.music
+com.google.android.ogyoutube
+com.google.android.talk
+com.nianticlabs.ingress.prime.qa
+com.vanced.android.apps.youtube.music
+com.vanced.android.youtube
+com.vanced.manager
+org.mozilla.fennec_aurora
+
+# Typos in the upstream list (5.4). The correct spellings are in the list.
+com.mgoogle.android.gms
+com.thomsonretuers.reuters
+con.medium.reader
+
+# System / framework packages: per-app presets flip user apps, not system services (5.5). Play Store kept.
+android
+com.android.providers.downloads
+com.android.providers.downloads.ui
+com.android.providers.telephony
+com.android.settings
+com.facebook.services
+com.facebook.system
+com.google.android.gms
+com.google.android.gsf
+com.google.android.gsf.login
+com.google.android.ims
+com.google.android.instantapps.supervisor
+com.google.android.partnersetup
+com.google.android.syncadapters.calendar
+com.google.android.syncadapters.contacts
+
+# Chinese apps: reachable directly, no proxy needed (5.6).
+co.wanqu.android
+com.android6park.m6park
+com.apkpure.aegon
+com.estrongs.android.pop
+com.estrongs.android.pop.pro
+com.example.douban
+com.feixiaohao
+com.fongmi.android.tv
+com.fxl.chacha
+com.github.tvbox.osc.bh
+com.hochan.coldsoup
+com.hostloc.app.hostloc
+com.jsy.xpgbox
+com.kapp.youtube.final
+com.msd.consumerchinese
+com.msd.professionalchinese
+com.mss2011c.sharehelper
+com.qingsong.yingmi
+com.tencent.huatuo
+com.wuxiangai.refactor
+com.xc3fff0e.xmanager
+com.z28j.feel
+im.fdx.v2ex
+me.ghui.v2er
