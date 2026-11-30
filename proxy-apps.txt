@@ -18,7 +18,10 @@ com.dena.pokota
 com.driverbrowser
 com.felixfilip.scpae
 com.google.android.apps.paidtasks
+com.google.android.gms
 com.google.android.gms.setup
+com.google.android.gsf
+com.google.android.gsf.login
 com.javdb.javrocket
 com.linekong.mars24
 com.mb.android.tg
