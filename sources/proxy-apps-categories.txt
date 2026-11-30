@@ -537,6 +537,7 @@ jp.pokemon.pokemonunite
 tw.com.gamer.android.activecenter
 
 [工具]
+
 cm.aptoide.pt
 com.agilebits.onepassword
 com.alphainventor.filemanager
@@ -580,6 +581,7 @@ com.rhmsoft.edit
 com.server.auditor.ssh.client
 com.shanga.walli
 com.snaptube.premium
+com.socialnmobile.dictapps.notepad.color.note
 com.sonelli.juicessh
 com.stackexchange.stackoverflow
 com.termux
@@ -611,7 +613,6 @@ org.lsposed.manager
 org.swiftapps.swiftbackup
 org.zwanoo.android.speedtest
 videodownloader.downloadvideo.downloader
-
 [健康]
 com.calm.meditate
 com.clue.android
