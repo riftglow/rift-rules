@@ -1,0 +1,69 @@
+name: Sync proxy-apps upstream
+
+# Weekly sync of the v2rayNG preset list into sources/proxy-apps-upstream.txt.
+# Only commits when the upstream content actually changed; a quiet week is
+# an empty run. Never touches sources/proxy-apps-extra.txt or
+# sources/proxy-apps-blocklist.txt — local additions and blocks are ours.
+# The merged proxy-apps.txt is rebuilt and published by the daily
+# build-rules.yml run (at most ~1 day after the sync lands).
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Fetch v2rayNG list and diff
+        run: |
+          set -euo pipefail
+          curl -sfL -o upstream-new.txt https://raw.githubusercontent.com/2dust/v2rayNG/master/V2rayNG/app/src/main/assets/proxy_package_name
+          test -s upstream-new.txt
+          # Guard against an error page or a truncated fetch being committed.
+          if grep -q -E '<html|<!DOCTYPE' upstream-new.txt; then
+            echo "upstream fetch looks like an error page"; exit 1
+          fi
+          if [ "$(grep -c -E '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$' upstream-new.txt)" -lt 300 ]; then
+            echo "upstream fetch has too few package-looking lines"; exit 1
+          fi
+          # The stored file carries a 5-line '#' header; strip comments on
+          # both sides (and CR) so the diff compares content only.
+          grep -v '^#' sources/proxy-apps-upstream.txt > upstream-old.txt || true
+          sed -i 's/\r$//' upstream-new.txt upstream-old.txt
+          if diff -q upstream-new.txt upstream-old.txt >/dev/null; then
+            echo "no upstream changes"
+            echo "CHANGED=false" >> "$GITHUB_ENV"
+          else
+            echo "CHANGED=true" >> "$GITHUB_ENV"
+          fi
+          # Upstream date = last commit touching the file (fallback: today).
+          UPSTREAM_DATE=$(curl -sf "https://api.github.com/repos/2dust/v2rayNG/commits?path=V2rayNG/app/src/main/assets/proxy_package_name&per_page=1" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[0]['commit']['committer']['date'][:10]) if d else print('')" 2>/dev/null || true)
+          echo "UPSTREAM_DATE=${UPSTREAM_DATE:-$(date -u +%F)}" >> "$GITHUB_ENV"
+
+      - name: Commit updated upstream list
+        if: env.CHANGED == 'true'
+        run: |
+          set -euo pipefail
+          {
+            echo "# proxy-apps upstream (v2rayNG), synced ${UPSTREAM_DATE}"
+            echo "# Source: https://raw.githubusercontent.com/2dust/v2rayNG/master/V2rayNG/app/src/main/assets/proxy_package_name"
+            echo "# License: GPL-3.0 (v2rayNG)"
+            echo "# Do not edit by hand — updated by .github/workflows/sync-proxy-apps.yml (weekly)."
+            echo "# Local additions go in sources/proxy-apps-extra.txt; never add packages here."
+            cat upstream-new.txt
+          } > sources/proxy-apps-upstream.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources/proxy-apps-upstream.txt
+          git commit -m "proxy-apps: sync upstream v2rayNG (${UPSTREAM_DATE})"
+          # Checkout is a detached HEAD (as in build-rules.yml), so push
+          # explicitly to main rather than with a bare branch name.
+          git push origin HEAD:main

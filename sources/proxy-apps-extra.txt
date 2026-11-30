@@ -1,0 +1,13 @@
+# Rift's own additions to the preset app list (upstream gaps, verified by hand).
+# One package per line, sorted. Merged with sources/proxy-apps-upstream.txt
+# by scripts/build_proxy_apps.py into proxy-apps.txt.
+com.UCMobile.intl
+com.facebook.aura
+com.google.android.apps.subscriptions.red
+com.google.android.apps.youtube.music
+com.microsoft.office.onenote
+com.ss.android.ugc.trill
+com.talkatone.android
+com.yahoo.mobile.client.android.mail
+com.zoho.mail
+ph.com.globe.globeonesuperapp

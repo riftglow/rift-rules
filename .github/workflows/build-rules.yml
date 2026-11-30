@@ -43,6 +43,13 @@ jobs:
           echo "MERGED_COUNT=$(python3 -c "import json; d=json.load(open('rift-cn.json')); print(sum(len(r.get('domain_suffix', [])) + len(r.get('domain', [])) for r in d['rules']))")" >> "$GITHUB_ENV"
           ls -l geosite-cn.srs geoip-cn.srs geosite-category-ads-all.srs
 
+      - name: Build proxy-apps.txt
+        run: |
+          set -euo pipefail
+          python3 scripts/build_proxy_apps.py
+          echo "PROXY_APPS_COUNT=$(wc -l < proxy-apps.txt)" >> "$GITHUB_ENV"
+          ls -l proxy-apps.txt
+
       - name: Validation gates
         run: |
           set -euo pipefail
@@ -85,6 +92,21 @@ jobs:
             echo "FAIL: google.com matched merged table"; exit 1
           fi
           echo "match gates passed"
+          python3 - <<'PYEOF'
+          import re
+          pkg_re = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*$")
+          lines = [l.strip() for l in open('proxy-apps.txt', encoding='utf-8')]
+          assert lines and all(lines), "proxy-apps.txt: empty lines"
+          assert all(pkg_re.match(l) for l in lines), "proxy-apps.txt: bad package line"
+          assert len(lines) == len(set(lines)), "proxy-apps.txt: duplicates"
+          assert lines == sorted(lines), "proxy-apps.txt: not sorted"
+          assert 400 <= len(lines) <= 600, f"proxy-apps.txt: count {len(lines)} outside [400, 600]"
+          for p in ['com.facebook.aura', 'com.google.android.apps.youtube.music', 'com.ss.android.ugc.trill', 'com.talkatone.android', 'com.yahoo.mobile.client.android.mail', 'com.zoho.mail', 'com.UCMobile.intl', 'com.microsoft.office.onenote', 'com.google.android.apps.subscriptions.red', 'ph.com.globe.globeonesuperapp']:
+              assert p in lines, f"proxy-apps.txt: missing required {p}"
+          for p in ['com.tailscale.ipn', 'com.fclash.app', 'be.mygod.vpnhotspot', 'com.jarvanh.vpntether', 'org.torproject.android', 'com.guardian']:
+              assert p not in lines, f"proxy-apps.txt: blocked {p} leaked"
+          print(f"proxy-apps gate passed: {len(lines)} packages")
+          PYEOF
 
       - name: Publish to srs branch
         run: |
@@ -97,9 +119,9 @@ jobs:
           else
             git worktree add -b srs srs-out
           fi
-          cp geosite-cn.srs geoip-cn.srs geosite-category-ads-all.srs srs-out/
+          cp geosite-cn.srs geoip-cn.srs geosite-category-ads-all.srs proxy-apps.txt srs-out/
           cd srs-out
-          git add geosite-cn.srs geoip-cn.srs geosite-category-ads-all.srs
+          git add geosite-cn.srs geoip-cn.srs geosite-category-ads-all.srs proxy-apps.txt
           if git diff --cached --quiet; then
             echo "no changes, nothing to commit"
             exit 0

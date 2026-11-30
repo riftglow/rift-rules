@@ -1,0 +1,16 @@
+# Packages that must NEVER enter proxy-apps.txt, even if upstream adds them.
+# These apps run their own proxy/VPN tunnel; routing them through Rift
+# would double-proxy or break their own tunnel. Users can still flip any
+# of them manually in the per-app list — this only keeps them out of presets.
+# Tailscale: own WireGuard mesh VPN.
+com.tailscale.ipn
+# FlClash: proxy client itself (mihomo).
+com.fclash.app
+# VPN Hotspot: shares the device VPN connection over tether.
+be.mygod.vpnhotspot
+# VPN Tether: shares the device VPN connection over tether.
+com.jarvanh.vpntether
+# Orbot: Tor proxy/VPN provider itself.
+org.torproject.android
+# Guardian Firewall + VPN: own local-VPN firewall.
+com.guardian

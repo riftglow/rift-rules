@@ -10,6 +10,7 @@ Rift（Android 代理客户端）的规则数据仓：每天用 GitHub Actions �
 | `geosite-cn.srs` | 合并表：MetaCubeX cn ∪ SagerNet cn ∪ 自有补充（`sources/cn-extra.txt`） |
 | `geoip-cn.srs` | 镜像 Loyalsoldier `release/srs/cn.srs` |
 | `geosite-category-ads-all.srs` | 镜像 SagerNet 现用文件 |
+| `proxy-apps.txt` | 预设应用清单：v2rayNG 上游包名表 ∪ 自有补充（`sources/proxy-apps-extra.txt`）− 屏蔽表（`sources/proxy-apps-blocklist.txt`），供 Rift 自动选择“全部常用”用 |
 
 合并表只做并集、不做剪枝：两家全保留、零回归。文件约 460 KB，
 sing-box 1.15 可直接读取（SRS v2）。
@@ -19,6 +20,7 @@ sing-box 1.15 可直接读取（SRS v2）。
 - [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)（cn 域名表）
 - [SagerNet/sing-geosite](https://github.com/SagerNet/sing-geosite)（cn 域名表、ads 表）
 - [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip)（CN IP 段，数据来自高依凡）
+- [2dust/v2rayNG](https://github.com/2dust/v2rayNG)（预设应用包名表，GPL-3.0，每周同步一次）
 - [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community) 与
   [felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)
   （上游数据源）
@@ -29,6 +31,18 @@ sing-box 1.15 可直接读取（SRS v2）。
 
 想加域名：往 `sources/cn-extra.txt` 里加一行（`#` 注释），下次定时运行即进表。
 只加实测需要的，不要批量抄。
+
+## 预设应用清单
+
+`proxy-apps.txt` 是 Rift 按应用代理“自动选择”的“全部常用”预设来源：
+
+- 上游：`sources/proxy-apps-upstream.txt`（v2rayNG 的包名表，每周由
+  `.github/workflows/sync-proxy-apps.yml` 同步一次，有变化才提交）；
+- 补充：`sources/proxy-apps-extra.txt`（上游漏的、实测需要的应用，一行一个）；
+- 屏蔽：`sources/proxy-apps-blocklist.txt`（代理/VPN 类应用本身，永不进表，
+  免得把它们的隧道再套一层代理；想走代理可以手工勾）。
+
+合并（去重、排序、校验）在每日构建里做，产物随规则一起发到 `srs` 分支。
 
 ## 说明
 
