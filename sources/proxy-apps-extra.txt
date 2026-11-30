@@ -120,6 +120,13 @@ com.google.android.apps.youtube.kids
 com.google.android.apps.youtube.music
 com.google.android.apps.youtube.unplugged
 com.google.android.calendar
+# Google Play Services / Services Framework: Gemini and Play Store auth runs
+# through GMS, so it must go through the proxy — direct breaks both apps
+# (2026-12-01: GMS went direct via the -91 complement and both apps stuck on
+# loading). Deliberately uncategorized: system services, master list only.
+com.google.android.gms
+com.google.android.gsf
+com.google.android.gsf.login
 com.google.chromeremotedesktop
 com.grabtaxi.passenger
 com.graymatrix.did
