@@ -35,9 +35,15 @@ jobs:
             echo "upstream fetch has too few package-looking lines"; exit 1
           fi
           # The stored file carries a 5-line '#' header; strip comments on
-          # both sides (and CR) so the diff compares content only.
+          # both sides (and CR) so the diff compares content only. Also
+          # normalise the trailing newline: the raw upstream file has
+          # none, the stored one does — without this, every sync would
+          # see a phantom one-line diff and commit for nothing.
           grep -v '^#' sources/proxy-apps-upstream.txt > upstream-old.txt || true
           sed -i 's/\r$//' upstream-new.txt upstream-old.txt
+          for f in upstream-new.txt upstream-old.txt; do
+            tail -c1 "$f" | read -r _ || echo >> "$f"
+          done
           if diff -q upstream-new.txt upstream-old.txt >/dev/null; then
             echo "no upstream changes"
             echo "CHANGED=false" >> "$GITHUB_ENV"
