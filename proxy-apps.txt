@@ -335,6 +335,7 @@ com.pionex.client
 com.tradingview.tradingviewapp
 com.uphold.wallet
 com.wallet.crypto.trustapp
+com.ypt.pay
 im.token.app
 io.changenow.changenow
 io.metamask
