@@ -604,6 +604,7 @@ com.rhmsoft.edit
 com.server.auditor.ssh.client
 com.shanga.walli
 com.snaptube.premium
+com.socialnmobile.dictapps.notepad.color.note
 com.sonelli.juicessh
 com.stackexchange.stackoverflow
 com.termux
