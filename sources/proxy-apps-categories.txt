@@ -277,6 +277,7 @@ com.zellepay.zelle
 de.number26.android
 
 [虚拟货币]
+
 app.phantom
 co.mona.android
 com.aicoin.appandroid
@@ -303,6 +304,7 @@ com.pionex.client
 com.tradingview.tradingviewapp
 com.uphold.wallet
 com.wallet.crypto.trustapp
+com.ypt.pay
 im.token.app
 io.changenow.changenow
 io.metamask
@@ -310,7 +312,6 @@ net.bitstamp.app
 pro.huobi
 so.onekey.app.wallet
 vip.mytokenpocket
-
 [购物]
 com.airgoat.goat
 com.alibaba.aliexpresshd

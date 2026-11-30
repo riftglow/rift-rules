@@ -259,6 +259,7 @@ com.yahoo.mobile.client.android.mail
 com.yahoo.mobile.client.android.search
 com.yahoo.mobile.client.android.yahoo
 com.yazio.android
+com.ypt.pay
 com.zellepay.zelle
 com.zhiliaoapp.musically.go
 com.zing.zalo
