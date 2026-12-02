@@ -10,6 +10,7 @@ Rift（Android 代理客户端）的规则数据仓：每天用 GitHub Actions �
 | `geosite-cn.srs` | 合并表：MetaCubeX cn ∪ SagerNet cn ∪ 自有补充（`sources/cn-extra.txt`） |
 | `geoip-cn.srs` | 镜像 Loyalsoldier `release/srs/cn.srs` |
 | `geosite-category-ads-all.srs` | 镜像 SagerNet 现用文件 |
+| `geosite-<分类>.srs`（21 个） | 服务地图：google / meta / tiktok / disney / twitter / telegram / netflix / discord / twitch / spotify / apple / microsoft / amazon / openai / github / cloudflare / zoom / reddit / pinterest / linkedin / line，各镜像 SagerNet 同名文件，每周同步一次 |
 | `proxy-apps.txt` | 预设应用清单：v2rayNG 上游包名表 ∪ 自有补充（`sources/proxy-apps-extra.txt`）− 屏蔽表（`sources/proxy-apps-blocklist.txt`），供 Rift 自动选择“全部常用”用 |
 
 合并表只做并集、不做剪枝：两家全保留、零回归。文件约 460 KB，
@@ -18,7 +19,7 @@ sing-box 1.15 可直接读取（SRS v2）。
 ## 数据来源与致谢
 
 - [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)（cn 域名表）
-- [SagerNet/sing-geosite](https://github.com/SagerNet/sing-geosite)（cn 域名表、ads 表）
+- [SagerNet/sing-geosite](https://github.com/SagerNet/sing-geosite)（cn 域名表、ads 表、21 个服务地图分类表）
 - [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip)（CN IP 段，数据来自高依凡）
 - [2dust/v2rayNG](https://github.com/2dust/v2rayNG)（预设应用包名表，GPL-3.0，每周同步一次）
 - [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community) 与
@@ -48,4 +49,6 @@ sing-box 1.15 可直接读取（SRS v2）。
 
 本仓只有公开的规则数据与编译脚本，没有任何用户隐私。
 工作流见 `.github/workflows/build-rules.yml`；任一验证关卡失败即不提交，
-旧文件保留。
+旧文件保留。服务地图的 21 个文件由 `.github/workflows/sync-service-map.yml`
+每周一同步一次（校验脚本 `scripts/validate_srs.py`，大小下限 32 B——
+zoom 仅 69 B 是合法小文件）。

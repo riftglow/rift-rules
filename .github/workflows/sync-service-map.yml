@@ -1,0 +1,93 @@
+name: Sync service map
+
+# Mirror the 21 geosite-<category>.srs rule sets used by Rift's "service
+# map" (one file per overseas service family) from SagerNet/sing-geosite's
+# rule-set branch into the srs branch, next to the existing geosite-cn /
+# geoip-cn / geosite-category-ads-all files. Rift downloads them only from
+# our srs branch at runtime, never directly from upstream.
+#
+# Why a separate workflow instead of extending build-rules.yml: the daily
+# build compiles the merged cn table and proxy-apps.txt under strict gates
+# with `set -euo pipefail` — one upstream 404/timeout here would block the
+# cn + proxy-apps publish for the whole day. This job fails in isolation.
+# sync-proxy-apps.yml is left untouched: different source, different
+# cadence, different publish target (a source file on main vs .srs files
+# on the srs branch). Only its conventions are reused (curl -sfL, change-
+# only commit, detached-HEAD push as HEAD:srs).
+#
+# Schedule is Monday 04:00 UTC, clear of the daily build (02:00, pushes
+# srs) and the proxy-apps sync (Monday 03:00, pushes main), so two jobs
+# never push the srs branch at the same time.
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      # NOTE: the task brief says "20 categories" but enumerates 21 ids;
+      # all 21 are mirrored. If a category is ever dropped, remove it here
+      # and delete the file from the srs branch in the same change.
+      CATEGORIES: google meta tiktok disney twitter telegram netflix discord twitch spotify apple microsoft amazon openai github cloudflare zoom reddit pinterest linkedin line
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Download service-map rule sets
+        run: |
+          set -euo pipefail
+          # -f makes curl fail on HTTP 404/500 instead of saving an error
+          # page, so a category that disappears upstream fails the job
+          # loudly instead of being silently skipped or published as junk.
+          for c in $CATEGORIES; do
+            curl -sfL -o "geosite-$c.srs" "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-$c.srs"
+          done
+          echo "downloaded $(ls geosite-*.srs | wc -l) files, expected 21"
+          test "$(ls geosite-*.srs | wc -l)" -eq 21
+          ls -l geosite-*.srs
+
+      - name: Validate SRS headers
+        run: |
+          set -euo pipefail
+          # scripts/validate_srs.py checks, per file: size >= 32 B (only
+          # guards against empty/truncated fetches — the 32 B floor is
+          # deliberate, geosite-zoom.srs is legitimately 69 B), magic
+          # "SRS" + version 1..5, and a complete zlib stream at offset 4
+          # (valid header + end-of-stream + Adler-32 checksum). Any
+          # failure aborts the job before anything is published.
+          FILES=""
+          for c in $CATEGORIES; do FILES="$FILES geosite-$c.srs"; done
+          python3 scripts/validate_srs.py $FILES
+
+      - name: Publish to srs branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin srs || true
+          if git show-ref --verify --quiet refs/remotes/origin/srs; then
+            git worktree add srs-out origin/srs
+          else
+            git worktree add -b srs srs-out
+          fi
+          FILES=""
+          for c in $CATEGORIES; do FILES="$FILES geosite-$c.srs"; done
+          # shellcheck disable=SC2086 — $FILES is intentionally word-split.
+          cp $FILES srs-out/
+          cd srs-out
+          # shellcheck disable=SC2086
+          git add $FILES
+          if git diff --cached --quiet; then
+            echo "no changes, nothing to commit"
+            exit 0
+          fi
+          git commit -m "service-map: update $(date -u +%F) (21 files)"
+          # Worktree is a detached HEAD, so push explicitly as HEAD:srs
+          # (same as build-rules.yml), not with a bare branch name.
+          git push origin HEAD:srs
