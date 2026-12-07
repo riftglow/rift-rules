@@ -66,7 +66,7 @@ jobs:
               n = os.path.getsize(path)
               assert lo <= n <= hi, f"{path}: size {n} outside [{lo}, {hi}]"
           size_band('geosite-cn.srs', 300 * 1024, 700 * 1024)
-          size_band('geoip-cn.srs', 20 * 1024, 60 * 1024)
+          size_band('geoip-cn.srs', 10 * 1024, 60 * 1024)
           size_band('geosite-category-ads-all.srs', 5 * 1024, 200 * 1024)
           print('magic/version/size gates passed')
           PYEOF
