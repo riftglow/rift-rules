@@ -4,7 +4,7 @@
 Checks each file, in order:
   1. size >= MIN_SIZE (default 32 bytes) — only guards against empty
      responses / error pages / truncated fetches. Deliberately NOT 256:
-     legitimate service-map files are tiny (geosite-zoom.srs is 69 B,
+     legitimate service-routing files are tiny (geosite-zoom.srs is 69 B,
      geosite-reddit.srs 194 B, geosite-linkedin.srs 204 B).
   2. magic bytes ``SRS`` and version byte in 1..5.
   3. the payload at offset 4 is a complete zlib stream: the first byte

@@ -1,7 +1,7 @@
-name: Sync service map
+name: Sync service routing
 
 # Mirror the 21 geosite-<category>.srs rule sets used by Rift's "service
-# map" (one file per overseas service family) from SagerNet/sing-geosite's
+# routing" (one file per overseas service family) from SagerNet/sing-geosite's
 # rule-set branch into the srs branch, next to the existing geosite-cn /
 # geoip-cn / geosite-category-ads-all files. Rift downloads them only from
 # our srs branch at runtime, never directly from upstream.
@@ -39,7 +39,7 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v4
 
-      - name: Download service-map rule sets
+      - name: Download service-routing rule sets
         run: |
           set -euo pipefail
           # -f makes curl fail on HTTP 404/500 instead of saving an error
@@ -87,7 +87,7 @@ jobs:
             echo "no changes, nothing to commit"
             exit 0
           fi
-          git commit -m "service-map: update $(date -u +%F) (21 files)"
+          git commit -m "service-routing: update $(date -u +%F) (21 files)"
           # Worktree is a detached HEAD, so push explicitly as HEAD:srs
           # (same as build-rules.yml), not with a bare branch name.
           git push origin HEAD:srs
