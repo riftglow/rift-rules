@@ -18,17 +18,17 @@ jobs:
       - name: Download sing-box (pinned v1.15.0-alpha.13)
         run: |
           set -euo pipefail
-          curl -sfL -o sing-box.tar.gz https://github.com/SagerNet/sing-box/releases/download/v1.15.0-alpha.13/sing-box-1.15.0-alpha.13-linux-amd64.tar.gz
+          curl -sfL --retry 3 --retry-delay 5 -o sing-box.tar.gz https://github.com/SagerNet/sing-box/releases/download/v1.15.0-alpha.13/sing-box-1.15.0-alpha.13-linux-amd64.tar.gz
           tar xzf sing-box.tar.gz
           ./sing-box-1.15.0-alpha.13-linux-amd64/sing-box version
 
       - name: Download inputs
         run: |
           set -euo pipefail
-          curl -sfL -o meta-cn.srs https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/cn.srs
-          curl -sfL -o sager-cn.srs https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs
-          curl -sfL -o loyal-cn.srs https://raw.githubusercontent.com/Loyalsoldier/geoip/release/srs/cn.srs
-          curl -sfL -o sager-ads.srs https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-category-ads-all.srs
+          curl -sfL --retry 3 --retry-delay 5 -o meta-cn.srs https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/cn.srs
+          curl -sfL --retry 3 --retry-delay 5 -o sager-cn.srs https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-cn.srs
+          curl -sfL --retry 3 --retry-delay 5 -o loyal-cn.srs https://raw.githubusercontent.com/Loyalsoldier/geoip/release/srs/cn.srs
+          curl -sfL --retry 3 --retry-delay 5 -o sager-ads.srs https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-category-ads-all.srs
 
       - name: Build merged geosite-cn.srs
         run: |

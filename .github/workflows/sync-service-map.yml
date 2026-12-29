@@ -46,7 +46,7 @@ jobs:
           # page, so a category that disappears upstream fails the job
           # loudly instead of being silently skipped or published as junk.
           for c in $CATEGORIES; do
-            curl -sfL -o "geosite-$c.srs" "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-$c.srs"
+            curl -sfL --retry 3 --retry-delay 5 -o "geosite-$c.srs" "https://raw.githubusercontent.com/SagerNet/sing-geosite/rule-set/geosite-$c.srs"
           done
           echo "downloaded $(ls geosite-*.srs | wc -l) files, expected 21"
           test "$(ls geosite-*.srs | wc -l)" -eq 21
